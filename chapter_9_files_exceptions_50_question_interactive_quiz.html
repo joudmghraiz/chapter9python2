@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 9: Files &amp; Exceptions — 50-Question Interactive Quiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    code, pre {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+    }
+    .option-card {
+      transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .option-card:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-in {
+      animation: fadeSlideIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased selection:bg-indigo-600 selection:text-white">
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-mono font-bold text-sm shadow-sm shrink-0">
+          Ch9
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white truncate">
+              Chapter 9: Files &amp; Exceptions Quiz
+            </h1>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+              Python 2 &bull; 50 MCQs
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
+            Text &amp; Binary Files, Modes &amp; with, JSON, pickle, CSV, try/except/else/finally, raise &amp; Tracebacks
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="themeToggleBtn"
+          type="button"
+          aria-label="Toggle color theme"
+          class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition text-sm font-medium"
+          title="Toggle Light / Dark Mode"
+        >
+          <span id="themeIcon" class="block leading-none">&#9790;</span>
+        </button>
+        <button
+          id="restartBtn"
+          type="button"
+          class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 dark:hover:bg-rose-950/50 dark:hover:text-rose-300 dark:hover:border-rose-800 transition text-xs sm:text-sm font-semibold flex items-center gap-1.5"
+        >
+          <span>&#8635;</span>
+          <span>Restart Quiz</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800">
+      <div
+        id="progressBarFill"
+        class="h-full bg-indigo-600 transition-all duration-300 ease-out"
+        style="width: 0%"
+      ></div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- Score & Topic Filter Strip -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-6">
+      <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs flex flex-col justify-between gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">Current Score</span>
+            <div class="flex items-baseline gap-2 mt-0.5">
+              <span id="scoreValue" class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">0</span>
+              <span id="scoreMax" class="text-sm font-semibold text-slate-500 dark:text-slate-400">/ 50</span>
+              <span id="accuracyBadge" class="ml-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                0% acc
+              </span>
+            </div>
+          </div>
+          <div class="text-right">
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">Answered</span>
+            <p id="answeredCountText" class="text-base font-bold text-slate-800 dark:text-slate-200 mt-0.5">
+              0 of 50
+            </p>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <span id="filterStatusLabel">Topic: All (0/50 correct in view)</span>
+            <span id="progressPercentLabel">0% Answered</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div
+              id="innerProgressBar"
+              class="h-full bg-gradient-to-r from-indigo-600 to-violet-500 rounded-full transition-all duration-300"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs flex flex-col justify-between gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Filter by Topic
+          </span>
+          <span id="filteredQuestionRangeText" class="text-xs font-medium text-indigo-600 dark:text-indigo-400">
+            0/50 answered in view
+          </span>
+        </div>
+        <div id="topicFilterContainer" class="flex flex-wrap gap-2" role="group" aria-label="Topic filters"></div>
+      </div>
+    </section>
+
+    <!-- Completion Banner -->
+    <section
+      id="completionBanner"
+      class="hidden mb-6 rounded-2xl border border-indigo-200 dark:border-indigo-800 bg-gradient-to-br from-indigo-50 via-white to-violet-50 dark:from-indigo-950/60 dark:via-slate-900 dark:to-violet-950/50 p-5 sm:p-6 shadow-sm animate-fade-in"
+    >
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-600 text-white mb-2">
+            Quiz Completed
+          </span>
+          <h2 id="completionTitle" class="text-xl font-bold text-slate-900 dark:text-white">
+            Great work reviewing Files &amp; Exceptions!
+          </h2>
+          <p id="completionMessage" class="text-sm text-slate-600 dark:text-slate-300 mt-1">
+            You answered all questions in this view.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            id="reviewMissedBtn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-700 text-sm font-semibold transition"
+          >
+            Jump to First Missed
+          </button>
+          <button
+            id="bannerRestartBtn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-xs transition"
+          >
+            Play Again
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Quiz Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <section class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-7 shadow-xs">
+        <div id="questionCard" class="animate-fade-in">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span
+                id="qNumberBadge"
+                class="text-xs font-bold px-3 py-1 rounded-lg bg-slate-900 text-white dark:bg-indigo-600"
+              >
+                Question #1
+              </span>
+              <span
+                id="qTopicBadge"
+                class="text-xs font-semibold px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/70"
+              >
+                Topic
+              </span>
+            </div>
+            <span id="qAnsweredStatus" class="text-xs font-semibold text-slate-400 dark:text-slate-500">
+              Unanswered
+            </span>
+          </div>
+
+          <h2
+            id="qPromptText"
+            class="text-base sm:text-lg font-bold leading-snug text-slate-900 dark:text-white mb-3"
+          >
+            Question prompt
+          </h2>
+
+          <div id="qCodeContainer" class="hidden mb-5">
+            <pre class="rounded-xl bg-slate-900 dark:bg-slate-950 text-slate-100 p-4 text-xs sm:text-sm overflow-x-auto border border-slate-800 leading-relaxed"><code id="qCodeBlock"></code></pre>
+          </div>
+
+          <div id="optionsContainer" class="space-y-3 my-5" role="radiogroup" aria-label="Answer choices"></div>
+
+          <div
+            id="feedbackBox"
+            class="hidden rounded-xl border p-4 sm:p-5 mt-5 animate-fade-in"
+            role="status"
+            aria-live="polite"
+          >
+            <div class="flex items-start gap-3">
+              <span
+                id="feedbackIcon"
+                class="w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold shrink-0 mt-0.5"
+              ></span>
+              <div class="min-w-0 flex-1">
+                <p id="feedbackHeading" class="text-sm font-bold"></p>
+                <p id="feedbackExplanation" class="text-sm leading-relaxed mt-1 text-slate-700 dark:text-slate-300"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 pt-6 mt-6 border-t border-slate-100 dark:border-slate-800">
+            <button
+              id="prevBtn"
+              type="button"
+              class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-sm font-semibold transition flex items-center gap-1.5"
+            >
+              <span>&larr;</span>
+              <span>Previous</span>
+            </button>
+
+            <span id="positionIndicator" class="text-xs font-medium text-slate-500 dark:text-slate-400">
+              1 / 50
+            </span>
+
+            <button
+              id="nextBtn"
+              type="button"
+              class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-40 disabled:pointer-events-none text-sm font-semibold shadow-xs transition flex items-center gap-1.5"
+            >
+              <span>Next</span>
+              <span>&rarr;</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white">Question Navigator</h3>
+          <span id="navCountBadge" class="text-xs font-semibold text-slate-500 dark:text-slate-400">50 Qs</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-400 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <span class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-sm bg-indigo-600 inline-block"></span> Current
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span> Correct
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-sm bg-rose-500 inline-block"></span> Incorrect
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-sm bg-slate-200 dark:bg-slate-700 inline-block"></span> Unanswered
+          </span>
+        </div>
+
+        <div id="navigatorGrid" class="grid grid-cols-5 sm:grid-cols-10 lg:grid-cols-5 gap-2"></div>
+
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-4 leading-relaxed">
+          Tip: Press <kbd class="px-1.5 py-0.5 text-[11px] rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">A</kbd>–<kbd class="px-1.5 py-0.5 text-[11px] rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">D</kbd> to answer and <kbd class="px-1.5 py-0.5 text-[11px] rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">&larr;</kbd> / <kbd class="px-1.5 py-0.5 text-[11px] rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">&rarr;</kbd> to move between questions.
+        </p>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const TOPICS = [
+      { id: 'ALL', label: 'All' },
+      { id: 'TEXT_MODES_WITH', label: 'Text Files, Modes & with' },
+      { id: 'JSON_PICKLE_CSV', label: 'JSON, pickle & CSV' },
+      { id: 'TRY_EXCEPT_FINALLY', label: 'try / except / else / finally' },
+      { id: 'RAISE_TRACEBACKS', label: 'Exceptions, raise & Tracebacks' },
+    ];
+
+    const QUESTIONS = [
+      // 1 - 13: Text Files, Modes & with (13 questions)
+      {
+        id: 1,
+        topic: 'TEXT_MODES_WITH',
+        topicLabel: 'Text Files, Modes & with',
+        prompt: 'Why are files considered persistent data storage compared to variables and lists?',
+        options: {
+          A: 'Files reside in CPU registers for faster arithmetic execution',
+          B: 'Files are stored on secondary storage and persist after a program ends',
+          C: 'Files automatically convert strings into mutable lists',
+          D: 'Files cannot be overwritten once created on disk',
+        },
+        answer: 'B',
+        explanation: 'Variables and lists live in volatile program memory while running, whereas files on secondary storage persist beyond program termination.',
+      },
+      {
+        id: 2,
+        topic: 'TEXT_MODES_WITH',
+        topicLabel: 'Text Files, Modes & with',
+        prompt: 'What is the fundamental distinction between a text file and a binary file in Chapter 9?',
+        options: {
+          A: 'Text files are sequences of characters; binary files are sequences of bytes',
+          B: 'Binary files only store ASCII text; text files only store integers',
+          C: 'Text files cannot be opened with open(); binary files require no mode',
+          D: 'Binary files are always human-readable in a plain text editor',
+        },
+        answer: 'A',
+        explanation: 'Text files represent sequences of characters (decoded/encoded via an encoding), while binary files represent raw sequences of bytes.',
+      },
+      {
+        id: 3,
+        topic: 'TEXT_MODES_WITH',
+        topicLabel: 'Text Files, Modes & with',
+        prompt: 'If a file contains n characters or bytes, what is the index of its last position using 0-based indexing?',
+        code: 'positions: 0, 1, 2, ..., ?',
+        options: {
+          A: 'n',
+          B: 'n + 1',
+          C: 'n - 1',
+          D: 'n / 2',
+        },
+        answer: 'C',
+        explanation: 'Because file positions start at 0, a file with n items spans indices 0 through n - 1.',
+      },
+      {
+        id: 4,
+        topic: 'TEXT_MODES_WITH',
+        topicLabel: 'Text Files, Modes & with',
+        prompt: 'Which three standard file objects does Python create automatically when a program starts?',
+        options: {
+          A: 'sys.in, sys.out, sys.log',
+          B: 'sys.stdin, sys.stdout, sys.stderr',
+          C: 'io.input, io.output, io.error',
+          D: 'os.stdin, os.stdout, os.stderr',
+        },
+        answer: 'B',
+        explanation: 'Python provides sys.stdin (standard input), sys.stdout (standard output), and sys.stderr (standard error).',
+      },
+      {
+        id: 5,
+        topic: 'TEXT_MODES_WITH',
+        topicLabel: 'Text Files, Modes & with',
+        prompt: 'What is the primary benefit of opening a file inside a with statement?',
+        code: 'with open("accounts.txt", mode="r") as f:\n    data = f.read()',
+        options: {
+          A: 'It automatically closes the file and releases resources, even if an exception occurs',
+          B: 'It automatically sorts the lines of the file alphabetically',
+          C: 'It converts the file into a JSON dictionary automatically',
+          D: 'It prevents FileNotFoundError when reading a missing file',
+        },
+        answer: 'A',
+        explanation: 'The with statement uses the file object as a context manager and guarantees that __exit__ closes the file even if an exception is raised.',
+      },
+      {
+        id: 6,
+        topic: 'TEXT_MODES_WITH',
+        topicLabel: 'Text Files, Modes & with',
+        prompt: 'What happens when you open an existing file with mode "w"?',
+        options: {
+          A: 'New data is appended at the end while keeping old data intact',
+          B: 'The file is opened read-only and raises ValueError on write',
+          C: 'The existing contents of the file are immediately truncated (erased)',
+          D: 'It raises FileExistsError if the file already exists',
+        },
+        answer: 'C',
+        explanation: 'Opening a file in write mode ("w") creates it if missing or erases its existing contents if it already exists.',
+      },
+      {
+        id: 7,
+        topic: 'TEXT_MODES_WITH',
+        topicLabel: 'Text Files, Modes & with',
+        prompt: 'Which exception is raised when attempting to open a non-existent file in mode "r" or "r+"?',
+        options: {
+          A: 'KeyError',
+          B: 'FileNotFoundError',
+          C: 'ZeroDivisionError',
+          D: 'UnicodeDecodeError',
+        },
+        answer: 'B',
+        explanation: 'Both "r" (read) and "r+" (read/write without truncation) require the file to exist and raise FileNotFoundError if it does not.',
+      },
+      {
+        id: 8,
+        topic: 'TEXT_MODES_WITH',
+        topicLabel: 'Text Files, Modes & with',
+        prompt: 'How does mode "a+" differ from mode "a"?',
+        options: {
+          A: '"a+" erases existing contents on open, whereas "a" does not',
+          B: '"a+" allows both reading and appending, whereas "a" is write/append-only',
+          C: '"a+" fails if the file does not exist, whereas "a" creates it',
+          D: '"a+" opens the file in binary mode by default',
+        },
+        answer: 'B',
+        explanation: 'Mode "a" opens for appending only, whereas "a+" opens for both reading and appending (creating the file if it does not exist).',
+      },
+      {
+        id: 9,
+        topic: 'TEXT_MODES_WITH',
+        topicLabel: 'Text Files, Modes & with',
+        prompt: 'How do file.write("hello") and print("hello", file=f) differ regarding newlines?',
+        options: {
+          A: 'write() adds "\\n" by default; print(..., file=f) does not',
+          B: 'write() writes only the given string; print(..., file=f) appends "\\n" by default',
+          C: 'Both automatically append "\\r\\n" on every OS',
+          D: 'print(..., file=f) cannot write strings to a file object',
+        },
+        answer: 'B',
+        explanation: 'file.write("hello") writes the exact string without adding a newline, whereas print("hello", file=f) appends end="\\n" by default.',
+      },
+      {
+        id: 10,
+        topic: 'TEXT_MODES_WITH',
+        topicLabel: 'Text Files, Modes & with',
+        prompt: 'After writing to a file opened with mode "w+", what does calling f.seek(0) accomplish before reading?',
+        code: 'with open("sample.txt", mode="w+") as f:\n    f.write("100 Jones 24.98\\n")\n    f.seek(0)\n    print(f.read())',
+        options: {
+          A: 'It deletes the first line of the file',
+          B: 'It moves the file position pointer back to byte/character 0 so reading starts at the beginning',
+          C: 'It flushes and permanently closes the file',
+          D: 'It counts the total number of lines in the file',
+        },
+        answer: 'B',
+        explanation: 'Writing advances the file position to the end; f.seek(0) rewinds the position indicator to index 0 so subsequent reads start from the beginning.',
+      },
+      {
+        id: 11,
+        topic: 'TEXT_MODES_WITH',
+        topicLabel: 'Text Files, Modes & with',
+        prompt: 'Why is iterating directly with "for line in f:" often preferred over f.readlines() for large files?',
+        options: {
+          A: 'for line in f reads lazily line by line instead of loading all lines into memory at once',
+          B: 'for line in f automatically strips trailing "\\n" characters',
+          C: 'f.readlines() only works on binary files',
+          D: 'for line in f opens the file in write mode automatically',
+        },
+        answer: 'A',
+        explanation: 'Iterating over a file object yields one line at a time lazily, avoiding loading an entire large file into a list in memory.',
+      },
+      {
+        id: 12,
+        topic: 'TEXT_MODES_WITH',
+        topicLabel: 'Text Files, Modes & with',
+        prompt: 'What does file.readline() return when the end of the file (EOF) has been reached?',
+        options: {
+          A: 'None',
+          B: '"" (an empty string)',
+          C: 'EOFError',
+          D: '[] (an empty list)',
+        },
+        answer: 'B',
+        explanation: 'When no more lines remain to be read at EOF, readline() returns the empty string "".',
+      },
+      {
+        id: 13,
+        topic: 'TEXT_MODES_WITH',
+        topicLabel: 'Text Files, Modes & with',
+        prompt: 'How are variable-length records in a text file safely updated in Chapter 9?',
+        options: {
+          A: 'Overwriting in place at byte offset 0 without reading the file',
+          B: 'Writing updated lines to a temporary file, then removing the original and renaming the temp file',
+          C: 'Using list.sort() directly on the closed file object',
+          D: 'Opening with mode "r" and assigning to f.readlines()[i]',
+        },
+        answer: 'B',
+        explanation: 'Because text records can change length, writing to a temporary file and using os.remove() + os.rename() avoids corrupting adjacent data.',
+      },
+
+      // 14 - 25: JSON, pickle & CSV (12 questions)
+      {
+        id: 14,
+        topic: 'JSON_PICKLE_CSV',
+        topicLabel: 'JSON, pickle & CSV',
+        prompt: 'What is the difference between json.dump(obj, fp) and json.dumps(obj)?',
+        options: {
+          A: 'json.dump() writes JSON to a file-like object; json.dumps() returns a JSON-formatted str',
+          B: 'json.dump() reads JSON from a file; json.dumps() writes binary pickle data',
+          C: 'json.dumps() requires a file path string; json.dump() returns a dict',
+          D: 'There is no difference; both return a Python dict',
+        },
+        answer: 'A',
+        explanation: 'The "s" in dumps stands for "string"—json.dumps() returns a str, whereas json.dump() serializes directly to a writable file stream.',
+      },
+      {
+        id: 15,
+        topic: 'JSON_PICKLE_CSV',
+        topicLabel: 'JSON, pickle & CSV',
+        prompt: 'Which function deserializes JSON content from an open file object into Python objects?',
+        code: 'with open("accounts.json", "r") as f:\n    data = ???',
+        options: {
+          A: 'json.loads(f)',
+          B: 'json.load(f)',
+          C: 'json.dump(f)',
+          D: 'json.parse(f)',
+        },
+        answer: 'B',
+        explanation: 'json.load(fp) reads and parses JSON from a file object, whereas json.loads(s) parses from a str.',
+      },
+      {
+        id: 16,
+        topic: 'JSON_PICKLE_CSV',
+        topicLabel: 'JSON, pickle & CSV',
+        prompt: 'How are strings and booleans represented in standard JSON format?',
+        options: {
+          A: 'Strings use single quotes \'...\' and booleans are True/False',
+          B: 'Strings use double quotes "..." and booleans are lowercase true/false',
+          C: 'Strings require no quotes and booleans are 1/0',
+          D: 'Strings use triple quotes """...""" and null is None',
+        },
+        answer: 'B',
+        explanation: 'Standard JSON requires double-quoted strings ("..."), lowercase booleans (true/false), and null for absence of value.',
+      },
+      {
+        id: 17,
+        topic: 'JSON_PICKLE_CSV',
+        topicLabel: 'JSON, pickle & CSV',
+        prompt: 'Why does Chapter 9 warn against unpickling data from untrusted sources?',
+        options: {
+          A: 'pickle files are always encrypted with an unknown password',
+          B: 'Unpickling untrusted data can execute arbitrary or malicious code during deserialization',
+          C: 'pickle cannot serialize Python dictionaries or lists',
+          D: 'pickle automatically deletes the source file after loading',
+        },
+        answer: 'B',
+        explanation: 'The pickle module is not secure against erroneous or maliciously constructed data because loading a pickle stream can invoke callable objects/code.',
+      },
+      {
+        id: 18,
+        topic: 'JSON_PICKLE_CSV',
+        topicLabel: 'JSON, pickle & CSV',
+        prompt: 'Why does the Python csv documentation recommend passing newline="" when opening a CSV file?',
+        code: 'with open("accounts.csv", mode="w", newline="") as f:\n    writer = csv.writer(f)',
+        options: {
+          A: 'To prevent blank lines from appearing between rows on platforms with \\r\\n line endings',
+          B: 'To skip the header row automatically when reading',
+          C: 'To sort CSV rows numerically by the first column',
+          D: 'To force UTF-16 encoding on all operating systems',
+        },
+        answer: 'A',
+        explanation: 'Passing newline="" lets the csv module handle line endings properly so extra blank lines are not inserted when writing or reading.',
+      },
+      {
+        id: 19,
+        topic: 'JSON_PICKLE_CSV',
+        topicLabel: 'JSON, pickle & CSV',
+        prompt: 'What is the difference between writer.writerow(row) and writer.writerows(rows)?',
+        options: {
+          A: 'writerow() writes a single row (iterable of fields); writerows() writes multiple rows from an iterable of rows',
+          B: 'writerow() writes multiple rows; writerows() writes only one row',
+          C: 'writerow() only accepts strings; writerows() only accepts dicts',
+          D: 'writerows() closes the file automatically after writing',
+        },
+        answer: 'A',
+        explanation: 'writerow() writes one row sequence, while writerows() iterates over an outer iterable to write multiple rows.',
+      },
+      {
+        id: 20,
+        topic: 'JSON_PICKLE_CSV',
+        topicLabel: 'JSON, pickle & CSV',
+        prompt: 'What type does each row returned by iterating over a csv.reader object have?',
+        code: 'import csv, io\nfor row in csv.reader(io.StringIO("100,Jones,24.98\\n")):\n    print(type(row).__name__)',
+        options: {
+          A: 'tuple',
+          B: 'list',
+          C: 'dict',
+          D: 'str',
+        },
+        answer: 'B',
+        explanation: 'csv.reader yields each row as a list of strings representing the fields in that row.',
+      },
+      {
+        id: 21,
+        topic: 'JSON_PICKLE_CSV',
+        topicLabel: 'JSON, pickle & CSV',
+        prompt: 'What is the output of this io.StringIO and csv.reader snippet?',
+        code: 'import csv, io\nf = io.StringIO("a,b,c\\n1,2,3\\n")\nrows = list(csv.reader(f))\nprint(rows[1][0], rows[1][2])',
+        options: {
+          A: 'a c',
+          B: '1 3',
+          C: '2 3',
+          D: '1 2',
+        },
+        answer: 'B',
+        explanation: 'rows[0] is ["a", "b", "c"] and rows[1] is ["1", "2", "3"]; index 0 is "1" and index 2 is "3".',
+      },
+      {
+        id: 22,
+        topic: 'JSON_PICKLE_CSV',
+        topicLabel: 'JSON, pickle & CSV',
+        prompt: 'What is the output of this json.dumps and json.loads round-trip?',
+        code: 'import json\npayload = {"course": "Python 2", "chapter": 9, "passed": True}\nraw = json.dumps(payload)\nrestored = json.loads(raw)\nprint(restored["chapter"], restored["passed"])',
+        options: {
+          A: '9 True',
+          B: '"9" true',
+          C: '9 true',
+          D: 'Error',
+        },
+        answer: 'A',
+        explanation: 'json.loads() converts JSON numbers back to Python int (9) and JSON true back to Python True.',
+      },
+      {
+        id: 23,
+        topic: 'JSON_PICKLE_CSV',
+        topicLabel: 'JSON, pickle & CSV',
+        prompt: 'What does io.StringIO provide when testing file-like read/write operations in memory?',
+        code: 'import io\nbuf = io.StringIO("alpha\\nbeta\\n")',
+        options: {
+          A: 'An in-memory text stream supporting file methods like read(), readline(), write(), and seek()',
+          B: 'A permanent SQLite database connection on disk',
+          C: 'A network socket for downloading remote files',
+          D: 'A compiler for converting .py files into .exe binaries',
+        },
+        answer: 'A',
+        explanation: 'io.StringIO implements a text stream in memory using the same file-like interface as text files.',
+      },
+      {
+        id: 24,
+        topic: 'JSON_PICKLE_CSV',
+        topicLabel: 'JSON, pickle & CSV',
+        prompt: 'What is printed by this in-memory text stream example using write() and seek(0)?',
+        code: 'import io\nbuf = io.StringIO()\nbuf.write("Line1\\nLine2\\n")\nbuf.seek(0)\nprint(len(buf.readlines()))',
+        options: {
+          A: '1',
+          B: '2',
+          C: '3',
+          D: '0',
+        },
+        answer: 'B',
+        explanation: 'After rewinding with seek(0), readlines() returns ["Line1\\n", "Line2\\n"], which has length 2.',
+      },
+      {
+        id: 25,
+        topic: 'JSON_PICKLE_CSV',
+        topicLabel: 'JSON, pickle & CSV',
+        prompt: 'What happens if you try to write to an io.StringIO or file object after close() has been called?',
+        code: 'import io\nf = io.StringIO()\nf.close()\nf.write("data")',
+        options: {
+          A: 'It silently reopens the stream and writes "data"',
+          B: 'It raises a ValueError (I/O operation on closed file)',
+          C: 'It returns 0 without raising an error',
+          D: 'It raises SyntaxError',
+        },
+        answer: 'B',
+        explanation: 'Performing I/O operations such as write() or read() on a closed file/stream raises ValueError.',
+      },
+
+      // 26 - 38: try / except / else / finally (13 questions)
+      {
+        id: 26,
+        topic: 'TRY_EXCEPT_FINALLY',
+        topicLabel: 'try / except / else / finally',
+        prompt: 'In a try / except / else / finally statement, when does the else clause execute?',
+        options: {
+          A: 'Whenever any except block catches an exception',
+          B: 'Only when the try block completes without raising any exception',
+          C: 'Before the try block begins executing',
+          D: 'Only when a return statement is inside try',
+        },
+        answer: 'B',
+        explanation: 'The optional else clause runs only if execution of the try block finishes normally with no exception raised.',
+      },
+      {
+        id: 27,
+        topic: 'TRY_EXCEPT_FINALLY',
+        topicLabel: 'try / except / else / finally',
+        prompt: 'When does the finally clause execute?',
+        options: {
+          A: 'Only when no exception occurs',
+          B: 'Only when an uncaught exception occurs',
+          C: 'Always before leaving the try statement, whether an exception occurred or not',
+          D: 'Only if there is no except clause',
+        },
+        answer: 'C',
+        explanation: 'finally is guaranteed to execute on the way out of the try statement, even if an exception is raised, caught, uncaught, or a return executes.',
+      },
+      {
+        id: 28,
+        topic: 'TRY_EXCEPT_FINALLY',
+        topicLabel: 'try / except / else / finally',
+        prompt: 'What is the output of this snippet when no exception occurs?',
+        code: 'try:\n    print("We started")\nexcept:\n    print("Hi")\nelse:\n    print("Hi again")\nfinally:\n    print("bye")',
+        options: {
+          A: 'We started, Hi, bye',
+          B: 'We started, Hi again, bye',
+          C: 'We started, bye',
+          D: 'Hi again, bye',
+        },
+        answer: 'B',
+        explanation: 'Because try succeeds without error, except is skipped, else prints "Hi again", and finally prints "bye".',
+      },
+      {
+        id: 29,
+        topic: 'TRY_EXCEPT_FINALLY',
+        topicLabel: 'try / except / else / finally',
+        prompt: 'What is the output when int("hello") raises ValueError inside try?',
+        code: 'try:\n    print("Hi")\n    x = int("hello")\n    print("hi")\nexcept ValueError:\n    print("You\'re not fine")\nelse:\n    print("Hi again")\nfinally:\n    print("Bye")',
+        options: {
+          A: 'Hi, hi, You\'re not fine, Bye',
+          B: 'Hi, You\'re not fine, Hi again, Bye',
+          C: 'Hi, You\'re not fine, Bye',
+          D: 'Hi, Bye',
+        },
+        answer: 'C',
+        explanation: 'After "Hi", int("hello") raises ValueError, skipping "hi" and else, running except ValueError, and then running finally ("Bye").',
+      },
+      {
+        id: 30,
+        topic: 'TRY_EXCEPT_FINALLY',
+        topicLabel: 'try / except / else / finally',
+        prompt: 'What is the output of calling fn(0) in this function?',
+        code: 'def fn(x):\n    try:\n        print(5 / x, end=",")\n    except:\n        print("Error occurred", end=",")\n\nfn(0)\nprint("Finished")',
+        options: {
+          A: '0,Finished',
+          B: 'Error occurred,Finished',
+          C: 'Error occurred',
+          D: 'ZeroDivisionError: division by zero',
+        },
+        answer: 'B',
+        explanation: '5 / 0 raises ZeroDivisionError, which is caught by except and prints "Error occurred,", followed by "Finished" outside the function.',
+      },
+      {
+        id: 31,
+        topic: 'TRY_EXCEPT_FINALLY',
+        topicLabel: 'try / except / else / finally',
+        prompt: 'What is the output of process_data([0, 0, "0", 0])?',
+        code: 'def process_data(data_list):\n    try:\n        total_sum = sum(data_list)\n        result = 100 / total_sum\n        return result\n    except ZeroDivisionError:\n        print("Error: Division by zero.")\n    except TypeError:\n        print("Error: Invalid data type.")\n    else:\n        print("Data processing successful.")\n    finally:\n        print("Processing complete.")\n\nprocess_data([0, 0, "0", 0])',
+        options: {
+          A: 'Error: Division by zero. / Processing complete.',
+          B: 'Error: Invalid data type. / Processing complete.',
+          C: 'Data processing successful. / Processing complete.',
+          D: 'Error: Invalid data type.',
+        },
+        answer: 'B',
+        explanation: 'Adding int 0 and str "0" in sum() raises TypeError, which matches except TypeError, skips else, and runs finally.',
+      },
+      {
+        id: 32,
+        topic: 'TRY_EXCEPT_FINALLY',
+        topicLabel: 'try / except / else / finally',
+        prompt: 'What does this function return when both try and finally contain a return statement?',
+        code: 'def f():\n    try:\n        return "from_try"\n    finally:\n        return "from_finally"\n\nprint(f())',
+        options: {
+          A: 'from_try',
+          B: 'from_finally',
+          C: 'None',
+          D: 'Raises SyntaxError',
+        },
+        answer: 'B',
+        explanation: 'When finally executes a return statement, it overrides the pending return value from try.',
+      },
+      {
+        id: 33,
+        topic: 'TRY_EXCEPT_FINALLY',
+        topicLabel: 'try / except / else / finally',
+        prompt: 'Why should more specific exception classes be placed before broader base classes like Exception in except clauses?',
+        options: {
+          A: 'Python requires alphabetical order for except blocks',
+          B: 'A broader exception block placed first would intercept subclass exceptions before specific handlers can run',
+          C: 'Specific exceptions cannot be caught if Exception appears anywhere in the file',
+          D: 'Exception is only valid inside a finally block',
+        },
+        answer: 'B',
+        explanation: 'Python checks except handlers top-to-bottom and picks the first matching class; a broad handler above a subclass handler shadows it.',
+      },
+      {
+        id: 34,
+        topic: 'TRY_EXCEPT_FINALLY',
+        topicLabel: 'try / except / else / finally',
+        prompt: 'How do you catch either ValueError or ZeroDivisionError in a single except header?',
+        options: {
+          A: 'except ValueError or ZeroDivisionError:',
+          B: 'except (ValueError, ZeroDivisionError) as err:',
+          C: 'except [ValueError, ZeroDivisionError]:',
+          D: 'except ValueError && ZeroDivisionError:',
+        },
+        answer: 'B',
+        explanation: 'Multiple exception types in a single except clause are specified as a parenthesized tuple.',
+      },
+      {
+        id: 35,
+        topic: 'TRY_EXCEPT_FINALLY',
+        topicLabel: 'try / except / else / finally',
+        prompt: 'What is the output of this loop with try/except?',
+        code: 'for d in [2, 0, 4]:\n    try:\n        print(8 // d, end=" ")\n    except ZeroDivisionError:\n        print("err", end=" ")',
+        options: {
+          A: '4 err 2 ',
+          B: '4 0 2 ',
+          C: 'err 2 ',
+          D: '4 err ',
+        },
+        answer: 'A',
+        explanation: '8 // 2 prints "4 ", 8 // 0 raises ZeroDivisionError and prints "err ", and 8 // 4 prints "2 ".',
+      },
+      {
+        id: 36,
+        topic: 'TRY_EXCEPT_FINALLY',
+        topicLabel: 'try / except / else / finally',
+        prompt: 'What happens in a try block if an exception occurs on line 2 of 4 lines?',
+        options: {
+          A: 'Lines 3 and 4 still run, and then except runs',
+          B: 'Control jumps immediately to a matching except clause, skipping lines 3 and 4',
+          C: 'The program restarts from line 1 of the try block',
+          D: 'else runs first and then except runs',
+        },
+        answer: 'B',
+        explanation: 'As soon as an exception is raised inside try, remaining statements in that try block are skipped in favor of matching exception handling.',
+      },
+      {
+        id: 37,
+        topic: 'TRY_EXCEPT_FINALLY',
+        topicLabel: 'try / except / else / finally',
+        prompt: 'Why is it good practice to keep try blocks small and focused?',
+        options: {
+          A: 'Python limits try blocks to at most three statements',
+          B: 'It makes it clearer which exact operation could fail and prevents accidentally catching unrelated errors',
+          C: 'else blocks only work when try contains a single line',
+          D: 'finally blocks are ignored if try has more than five lines',
+        },
+        answer: 'B',
+        explanation: 'Small, targeted try blocks clarify what error is expected and reduce the risk of masking bugs in unrelated code.',
+      },
+      {
+        id: 38,
+        topic: 'TRY_EXCEPT_FINALLY',
+        topicLabel: 'try / except / else / finally',
+        prompt: 'What is printed when "pass" runs in try with except, else, and finally clauses?',
+        code: 'try:\n    pass\nexcept Exception:\n    print("caught")\nelse:\n    print("clean")\nfinally:\n    print("done")',
+        options: {
+          A: 'caught then done',
+          B: 'clean then done',
+          C: 'clean only',
+          D: 'done only',
+        },
+        answer: 'B',
+        explanation: 'pass completes cleanly without raising an exception, so else prints "clean" and finally prints "done".',
+      },
+
+      // 39 - 50: Exceptions, raise & Tracebacks (12 questions)
+      {
+        id: 39,
+        topic: 'RAISE_TRACEBACKS',
+        topicLabel: 'Exceptions, raise & Tracebacks',
+        prompt: 'Which exception is raised by int("abc")?',
+        options: {
+          A: 'TypeError',
+          B: 'ValueError',
+          C: 'ZeroDivisionError',
+          D: 'KeyError',
+        },
+        answer: 'B',
+        explanation: 'int() expects a base-10 integer string; "abc" has the right type (str) but an invalid value, raising ValueError.',
+      },
+      {
+        id: 40,
+        topic: 'RAISE_TRACEBACKS',
+        topicLabel: 'Exceptions, raise & Tracebacks',
+        prompt: 'Which exception is raised when attempting to add a string and an integer ("total: " + 5)?',
+        options: {
+          A: 'ValueError',
+          B: 'TypeError',
+          C: 'FileNotFoundError',
+          D: 'IndexError',
+        },
+        answer: 'B',
+        explanation: 'The + operator does not concatenate str and int directly in Python, raising TypeError.',
+      },
+      {
+        id: 41,
+        topic: 'RAISE_TRACEBACKS',
+        topicLabel: 'Exceptions, raise & Tracebacks',
+        prompt: 'Which exception is raised when accessing a file or directory without sufficient permissions?',
+        options: {
+          A: 'PermissionError',
+          B: 'ZeroDivisionError',
+          C: 'SyntaxError',
+          D: 'IndentationError',
+        },
+        answer: 'A',
+        explanation: 'PermissionError (a subclass of OSError) is raised when an operation is denied due to missing file/directory permissions.',
+      },
+      {
+        id: 42,
+        topic: 'RAISE_TRACEBACKS',
+        topicLabel: 'Exceptions, raise & Tracebacks',
+        prompt: 'What is the root base class of all built-in exceptions in Python?',
+        options: {
+          A: 'Exception',
+          B: 'BaseException',
+          C: 'StandardError',
+          D: 'RuntimeError',
+        },
+        answer: 'B',
+        explanation: 'BaseException is at the top of the exception hierarchy; Exception inherits from BaseException and is the base for most normal exceptions.',
+      },
+      {
+        id: 43,
+        topic: 'RAISE_TRACEBACKS',
+        topicLabel: 'Exceptions, raise & Tracebacks',
+        prompt: 'How do you explicitly raise a ValueError with a custom message in Python?',
+        options: {
+          A: 'throw ValueError("Invalid balance")',
+          B: 'raise ValueError("Invalid balance")',
+          C: 'error ValueError("Invalid balance")',
+          D: 'assert_raise ValueError("Invalid balance")',
+        },
+        answer: 'B',
+        explanation: 'Python uses the raise keyword followed by an exception class or instance, such as raise ValueError("Invalid balance").',
+      },
+      {
+        id: 44,
+        topic: 'RAISE_TRACEBACKS',
+        topicLabel: 'Exceptions, raise & Tracebacks',
+        prompt: 'What is stack unwinding when an exception is not handled in the current function?',
+        options: {
+          A: 'Python deletes all local variables across the entire program and continues',
+          B: 'Python exits the current frame and searches up the call stack for a matching except handler',
+          C: 'Python converts the exception into a warning and ignores it',
+          D: 'Python rewinds the call stack to execute main() from line 1',
+        },
+        answer: 'B',
+        explanation: 'If a function does not handle an exception, its stack frame is exited and control unwinds up the call stack until a matching handler is found or the program terminates with a traceback.',
+      },
+      {
+        id: 45,
+        topic: 'RAISE_TRACEBACKS',
+        topicLabel: 'Exceptions, raise & Tracebacks',
+        prompt: 'What is the output of this snippet demonstrating stack unwinding across two functions?',
+        code: 'def inner():\n    raise ValueError("bad input")\n\ndef outer():\n    inner()\n\ntry:\n    outer()\nexcept ValueError as err:\n    print(err)',
+        options: {
+          A: 'outer',
+          B: 'bad input',
+          C: 'ValueError',
+          D: 'Nothing is printed',
+        },
+        answer: 'B',
+        explanation: 'inner() raises ValueError("bad input"), unwinds through outer(), and is caught in the caller where str(err) is "bad input".',
+      },
+      {
+        id: 46,
+        topic: 'RAISE_TRACEBACKS',
+        topicLabel: 'Exceptions, raise & Tracebacks',
+        prompt: 'Where does a Python traceback show the most recent call and the final exception type/message?',
+        options: {
+          A: 'At the very top before "Traceback (most recent call last):"',
+          B: 'At the bottom of the traceback output',
+          C: 'Only inside a separate log file unless verbose=True is passed',
+          D: 'In reverse chronological order from newest to oldest',
+        },
+        answer: 'B',
+        explanation: 'Tracebacks list calls in order from outermost to innermost, ending at the bottom with the failure site, exception class name, and message.',
+      },
+      {
+        id: 47,
+        topic: 'RAISE_TRACEBACKS',
+        topicLabel: 'Exceptions, raise & Tracebacks',
+        prompt: 'What exception is raised when unpacking a 3-element list into only 2 variables?',
+        code: 'x, y = [10, 20, 30]',
+        options: {
+          A: 'IndexError',
+          B: 'ValueError',
+          C: 'KeyError',
+          D: 'TypeError',
+        },
+        answer: 'B',
+        explanation: 'Iterable unpacking requires the exact number of target variables to match the iterable length (unless starred unpacking is used); otherwise ValueError is raised.',
+      },
+      {
+        id: 48,
+        topic: 'RAISE_TRACEBACKS',
+        topicLabel: 'Exceptions, raise & Tracebacks',
+        prompt: 'What exception is raised when calling a method on None, such as None.strip()?',
+        options: {
+          A: 'AttributeError',
+          B: 'ValueError',
+          C: 'NameError',
+          D: 'ZeroDivisionError',
+        },
+        answer: 'A',
+        explanation: 'NoneType does not have a strip attribute, so accessing None.strip() raises AttributeError.',
+      },
+      {
+        id: 49,
+        topic: 'RAISE_TRACEBACKS',
+        topicLabel: 'Exceptions, raise & Tracebacks',
+        prompt: 'What exception is raised when looking up a missing key in a dictionary using d["missing"]?',
+        options: {
+          A: 'IndexError',
+          B: 'KeyError',
+          C: 'AttributeError',
+          D: 'ValueError',
+        },
+        answer: 'B',
+        explanation: 'Subscripting a dict with a key that is not present raises KeyError.',
+      },
+      {
+        id: 50,
+        topic: 'RAISE_TRACEBACKS',
+        topicLabel: 'Exceptions, raise & Tracebacks',
+        prompt: 'What is printed by this account line-filtering snippet reading from io.StringIO?',
+        code: 'import io\nlines = io.StringIO("100 Jones 24.98\\n200 Doe 345.67\\n500 Rich 224.62\\n")\nselected = [ln.split()[0] for ln in lines if float(ln.split()[-1]) > 100]\nprint(selected)',
+        options: {
+          A: '[\'100\', \'200\', \'500\']',
+          B: '[\'200\', \'500\']',
+          C: '[\'200\']',
+          D: '[\'100\', \'500\']',
+        },
+        answer: 'B',
+        explanation: 'Balances are 24.98, 345.67, and 224.62; only accounts 200 and 500 have balances greater than 100.',
+      },
+    ];
+
+    const state = {
+      activeTopic: 'ALL',
+      currentIndexInFiltered: 0,
+      selectedAnswers: {},
+      darkMode: false,
+    };
+
+    const els = {
+      themeToggleBtn: document.getElementById('themeToggleBtn'),
+      themeIcon: document.getElementById('themeIcon'),
+      restartBtn: document.getElementById('restartBtn'),
+      bannerRestartBtn: document.getElementById('bannerRestartBtn'),
+      reviewMissedBtn: document.getElementById('reviewMissedBtn'),
+      progressBarFill: document.getElementById('progressBarFill'),
+      innerProgressBar: document.getElementById('innerProgressBar'),
+      scoreValue: document.getElementById('scoreValue'),
+      scoreMax: document.getElementById('scoreMax'),
+      accuracyBadge: document.getElementById('accuracyBadge'),
+      answeredCountText: document.getElementById('answeredCountText'),
+      filterStatusLabel: document.getElementById('filterStatusLabel'),
+      progressPercentLabel: document.getElementById('progressPercentLabel'),
+      filteredQuestionRangeText: document.getElementById('filteredQuestionRangeText'),
+      topicFilterContainer: document.getElementById('topicFilterContainer'),
+      completionBanner: document.getElementById('completionBanner'),
+      completionTitle: document.getElementById('completionTitle'),
+      completionMessage: document.getElementById('completionMessage'),
+      questionCard: document.getElementById('questionCard'),
+      qNumberBadge: document.getElementById('qNumberBadge'),
+      qTopicBadge: document.getElementById('qTopicBadge'),
+      qAnsweredStatus: document.getElementById('qAnsweredStatus'),
+      qPromptText: document.getElementById('qPromptText'),
+      qCodeContainer: document.getElementById('qCodeContainer'),
+      qCodeBlock: document.getElementById('qCodeBlock'),
+      optionsContainer: document.getElementById('optionsContainer'),
+      feedbackBox: document.getElementById('feedbackBox'),
+      feedbackIcon: document.getElementById('feedbackIcon'),
+      feedbackHeading: document.getElementById('feedbackHeading'),
+      feedbackExplanation: document.getElementById('feedbackExplanation'),
+      prevBtn: document.getElementById('prevBtn'),
+      nextBtn: document.getElementById('nextBtn'),
+      positionIndicator: document.getElementById('positionIndicator'),
+      navigatorGrid: document.getElementById('navigatorGrid'),
+      navCountBadge: document.getElementById('navCountBadge'),
+    };
+
+    function getFilteredQuestions() {
+      if (state.activeTopic === 'ALL') {
+        return QUESTIONS;
+      }
+      return QUESTIONS.filter((q) => q.topic === state.activeTopic);
+    }
+
+    function initTheme() {
+      try {
+        const saved = localStorage.getItem('ch9_files_quiz_theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          state.darkMode = true;
+        }
+      } catch (err) {
+        // Ignore storage errors in sandboxed iframes
+      }
+      applyTheme();
+    }
+
+    function applyTheme() {
+      const root = document.documentElement;
+      if (state.darkMode) {
+        root.classList.add('dark');
+        els.themeIcon.innerHTML = '&#9728;';
+      } else {
+        root.classList.remove('dark');
+        els.themeIcon.innerHTML = '&#9790;';
+      }
+      try {
+        localStorage.setItem('ch9_files_quiz_theme', state.darkMode ? 'dark' : 'light');
+      } catch (err) {
+        // Ignore storage errors
+      }
+    }
+
+    function renderTopicFilters() {
+      els.topicFilterContainer.innerHTML = '';
+      TOPICS.forEach((t) => {
+        const count = t.id === 'ALL'
+          ? QUESTIONS.length
+          : QUESTIONS.filter((q) => q.topic === t.id).length;
+
+        const isActive = state.activeTopic === t.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = isActive
+          ? 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-xs transition'
+          : 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+        btn.textContent = `${t.label} (${count})`;
+        btn.addEventListener('click', () => {
+          state.activeTopic = t.id;
+          state.currentIndexInFiltered = 0;
+          renderAll();
+        });
+        els.topicFilterContainer.appendChild(btn);
+      });
+    }
+
+    function updateStats() {
+      const filtered = getFilteredQuestions();
+      const totalInFilter = filtered.length;
+
+      let totalCorrect = 0;
+      let totalAnswered = 0;
+      QUESTIONS.forEach((q) => {
+        const chosen = state.selectedAnswers[q.id];
+        if (chosen) {
+          totalAnswered += 1;
+          if (chosen === q.answer) {
+            totalCorrect += 1;
+          }
+        }
+      });
+
+      let filterCorrect = 0;
+      let filterAnswered = 0;
+      filtered.forEach((q) => {
+        const chosen = state.selectedAnswers[q.id];
+        if (chosen) {
+          filterAnswered += 1;
+          if (chosen === q.answer) {
+            filterCorrect += 1;
+          }
+        }
+      });
+
+      els.scoreValue.textContent = String(totalCorrect);
+      els.scoreMax.textContent = `/ ${QUESTIONS.length}`;
+
+      const pct = Math.round((totalAnswered / QUESTIONS.length) * 100);
+      const accuracy = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
+
+      els.accuracyBadge.textContent = `${accuracy}% acc`;
+      els.answeredCountText.textContent = `${totalAnswered} of ${QUESTIONS.length}`;
+      els.progressBarFill.style.width = `${pct}%`;
+      els.innerProgressBar.style.width = `${pct}%`;
+      els.progressPercentLabel.textContent = `${pct}% Answered`;
+
+      const activeTopicObj = TOPICS.find((t) => t.id === state.activeTopic) || TOPICS[0];
+      els.filterStatusLabel.textContent = `Topic: ${activeTopicObj.label} (${filterCorrect}/${totalInFilter} correct in view)`;
+      els.filteredQuestionRangeText.textContent = `${filterAnswered}/${totalInFilter} answered in view`;
+
+      if (totalInFilter > 0 && filterAnswered === totalInFilter) {
+        const viewPct = Math.round((filterCorrect / totalInFilter) * 100);
+        els.completionBanner.classList.remove('hidden');
+        els.completionTitle.textContent =
+          viewPct >= 80
+            ? `Strong performance! You scored ${filterCorrect}/${totalInFilter} (${viewPct}%)`
+            : `Completed! You scored ${filterCorrect}/${totalInFilter} (${viewPct}%)`;
+        els.completionMessage.textContent =
+          filterCorrect === totalInFilter
+            ? 'Perfect score on every question in this view! Try another topic filter or restart to test again.'
+            : 'Review the explanations for any missed questions or click "Jump to First Missed" to revisit them.';
+      } else {
+        els.completionBanner.classList.add('hidden');
+      }
+    }
+
+    function handleSelectOption(question, optionKey) {
+      if (state.selectedAnswers[question.id]) {
+        return;
+      }
+      state.selectedAnswers[question.id] = optionKey;
+      renderAll(false);
+    }
+
+    function renderCurrentQuestion(animate = true) {
+      const filtered = getFilteredQuestions();
+      if (filtered.length === 0) {
+        return;
+      }
+
+      if (state.currentIndexInFiltered >= filtered.length) {
+        state.currentIndexInFiltered = 0;
+      }
+
+      const q = filtered[state.currentIndexInFiltered];
+      const userChoice = state.selectedAnswers[q.id] || null;
+      const isAnswered = Boolean(userChoice);
+      const isCorrect = userChoice === q.answer;
+
+      if (animate) {
+        els.questionCard.classList.remove('animate-fade-in');
+        void els.questionCard.offsetWidth;
+        els.questionCard.classList.add('animate-fade-in');
+      }
+
+      els.qNumberBadge.textContent = `Question #${q.id}`;
+      els.qTopicBadge.textContent = q.topicLabel;
+
+      if (!isAnswered) {
+        els.qAnsweredStatus.textContent = 'Unanswered';
+        els.qAnsweredStatus.className = 'text-xs font-semibold text-slate-400 dark:text-slate-500';
+      } else if (isCorrect) {
+        els.qAnsweredStatus.textContent = '✓ Correct';
+        els.qAnsweredStatus.className = 'text-xs font-bold text-emerald-600 dark:text-emerald-400';
+      } else {
+        els.qAnsweredStatus.textContent = `✗ Incorrect (Answer: ${q.answer})`;
+        els.qAnsweredStatus.className = 'text-xs font-bold text-rose-600 dark:text-rose-400';
+      }
+
+      els.qPromptText.textContent = q.prompt;
+
+      if (q.code && q.code.trim().length > 0) {
+        els.qCodeContainer.classList.remove('hidden');
+        els.qCodeBlock.textContent = q.code;
+      } else {
+        els.qCodeContainer.classList.add('hidden');
+        els.qCodeBlock.textContent = '';
+      }
+
+      els.optionsContainer.innerHTML = '';
+      ['A', 'B', 'C', 'D'].forEach((key) => {
+        const optionText = q.options[key];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = isAnswered;
+        btn.dataset.optionKey = key;
+
+        let cardClasses =
+          'option-card w-full text-left rounded-xl border p-3.5 sm:p-4 flex items-start gap-3.5 ';
+        let badgeClasses =
+          'w-7 h-7 rounded-lg font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ';
+
+        if (!isAnswered) {
+          cardClasses +=
+            'border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 hover:border-indigo-400 dark:hover:border-indigo-500 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/30 cursor-pointer';
+          badgeClasses +=
+            'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600';
+        } else if (key === q.answer) {
+          cardClasses +=
+            'border-emerald-500 bg-emerald-50/90 dark:bg-emerald-950/50 ring-1 ring-emerald-500';
+          badgeClasses += 'bg-emerald-600 text-white';
+        } else if (key === userChoice && key !== q.answer) {
+          cardClasses +=
+            'border-rose-500 bg-rose-50/90 dark:bg-rose-950/50 ring-1 ring-rose-500';
+          badgeClasses += 'bg-rose-600 text-white';
+        } else {
+          cardClasses +=
+            'border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900/50 opacity-65';
+          badgeClasses +=
+            'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700';
+        }
+
+        btn.className = cardClasses;
+
+        const badge = document.createElement('span');
+        badge.className = badgeClasses;
+        badge.textContent = key;
+
+        const textSpan = document.createElement('span');
+        textSpan.className =
+          'text-sm sm:text-[15px] font-medium leading-snug text-slate-800 dark:text-slate-100 flex-1 font-mono';
+        textSpan.textContent = optionText;
+
+        const statusTag = document.createElement('span');
+        statusTag.className = 'text-xs font-bold shrink-0 self-center';
+        if (isAnswered && key === q.answer) {
+          statusTag.className += ' text-emerald-600 dark:text-emerald-400';
+          statusTag.textContent = 'Correct';
+        } else if (isAnswered && key === userChoice && key !== q.answer) {
+          statusTag.className += ' text-rose-600 dark:text-rose-400';
+          statusTag.textContent = 'Your Pick';
+        }
+
+        btn.appendChild(badge);
+        btn.appendChild(textSpan);
+        if (statusTag.textContent) {
+          btn.appendChild(statusTag);
+        }
+
+        btn.addEventListener('click', () => handleSelectOption(q, key));
+        els.optionsContainer.appendChild(btn);
+      });
+
+      if (isAnswered) {
+        els.feedbackBox.classList.remove('hidden');
+        if (isCorrect) {
+          els.feedbackBox.className =
+            'rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/80 dark:bg-emerald-950/40 p-4 sm:p-5 mt-5 animate-fade-in';
+          els.feedbackIcon.className =
+            'w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center text-sm font-bold shrink-0 mt-0.5';
+          els.feedbackIcon.innerHTML = '&#10003;';
+          els.feedbackHeading.className = 'text-sm font-bold text-emerald-800 dark:text-emerald-300';
+          els.feedbackHeading.textContent = `Correct! (${q.answer})`;
+        } else {
+          els.feedbackBox.className =
+            'rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50/80 dark:bg-rose-950/40 p-4 sm:p-5 mt-5 animate-fade-in';
+          els.feedbackIcon.className =
+            'w-7 h-7 rounded-full bg-rose-600 text-white flex items-center justify-center text-sm font-bold shrink-0 mt-0.5';
+          els.feedbackIcon.innerHTML = '&#10007;';
+          els.feedbackHeading.className = 'text-sm font-bold text-rose-800 dark:text-rose-300';
+          els.feedbackHeading.textContent = `Incorrect — You chose ${userChoice}, correct answer is ${q.answer}`;
+        }
+        els.feedbackExplanation.textContent = q.explanation;
+      } else {
+        els.feedbackBox.classList.add('hidden');
+      }
+
+      els.prevBtn.disabled = state.currentIndexInFiltered === 0;
+      els.nextBtn.disabled = state.currentIndexInFiltered >= filtered.length - 1;
+      els.positionIndicator.textContent = `${state.currentIndexInFiltered + 1} / ${filtered.length}`;
+    }
+
+    function renderNavigator() {
+      const filtered = getFilteredQuestions();
+      els.navigatorGrid.innerHTML = '';
+      els.navCountBadge.textContent = `${filtered.length} Qs`;
+
+      filtered.forEach((q, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = String(q.id);
+        btn.title = `Go to Question #${q.id} (${q.topicLabel})`;
+
+        const isCurrent = idx === state.currentIndexInFiltered;
+        const chosen = state.selectedAnswers[q.id];
+
+        let classes =
+          'h-9 rounded-lg text-xs font-bold transition flex items-center justify-center border ';
+
+        if (isCurrent) {
+          classes +=
+            'bg-indigo-600 text-white border-indigo-700 ring-2 ring-indigo-300 dark:ring-indigo-500/50';
+        } else if (chosen === q.answer) {
+          classes +=
+            'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/50 hover:bg-emerald-500/25';
+        } else if (chosen && chosen !== q.answer) {
+          classes +=
+            'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/50 hover:bg-rose-500/25';
+        } else {
+          classes +=
+            'bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700';
+        }
+
+        btn.className = classes;
+        btn.addEventListener('click', () => {
+          state.currentIndexInFiltered = idx;
+          renderCurrentQuestion(true);
+          renderNavigator();
+        });
+        els.navigatorGrid.appendChild(btn);
+      });
+    }
+
+    function renderAll(animateQuestion = true) {
+      renderTopicFilters();
+      updateStats();
+      renderCurrentQuestion(animateQuestion);
+      renderNavigator();
+    }
+
+    function restartQuiz() {
+      state.selectedAnswers = {};
+      state.currentIndexInFiltered = 0;
+      renderAll(true);
+    }
+
+    function jumpToFirstMissed() {
+      const filtered = getFilteredQuestions();
+      const missedIdx = filtered.findIndex((q) => {
+        const chosen = state.selectedAnswers[q.id];
+        return chosen && chosen !== q.answer;
+      });
+      if (missedIdx !== -1) {
+        state.currentIndexInFiltered = missedIdx;
+        renderCurrentQuestion(true);
+        renderNavigator();
+      }
+    }
+
+    els.themeToggleBtn.addEventListener('click', () => {
+      state.darkMode = !state.darkMode;
+      applyTheme();
+    });
+
+    els.restartBtn.addEventListener('click', restartQuiz);
+    els.bannerRestartBtn.addEventListener('click', restartQuiz);
+    els.reviewMissedBtn.addEventListener('click', jumpToFirstMissed);
+
+    els.prevBtn.addEventListener('click', () => {
+      if (state.currentIndexInFiltered > 0) {
+        state.currentIndexInFiltered -= 1;
+        renderCurrentQuestion(true);
+        renderNavigator();
+      }
+    });
+
+    els.nextBtn.addEventListener('click', () => {
+      const filtered = getFilteredQuestions();
+      if (state.currentIndexInFiltered < filtered.length - 1) {
+        state.currentIndexInFiltered += 1;
+        renderCurrentQuestion(true);
+        renderNavigator();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) {
+        return;
+      }
+      const keyUpper = e.key.toUpperCase();
+      const filtered = getFilteredQuestions();
+      const currentQ = filtered[state.currentIndexInFiltered];
+
+      if (['A', 'B', 'C', 'D'].includes(keyUpper) && currentQ && !state.selectedAnswers[currentQ.id]) {
+        handleSelectOption(currentQ, keyUpper);
+      } else if (e.key === 'ArrowRight' && state.currentIndexInFiltered < filtered.length - 1) {
+        state.currentIndexInFiltered += 1;
+        renderCurrentQuestion(true);
+        renderNavigator();
+      } else if (e.key === 'ArrowLeft' && state.currentIndexInFiltered > 0) {
+        state.currentIndexInFiltered -= 1;
+        renderCurrentQuestion(true);
+        renderNavigator();
+      }
+    });
+
+    initTheme();
+    renderAll(true);
+  </script>
+</body>
+</html>
